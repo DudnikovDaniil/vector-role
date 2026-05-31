@@ -1,0 +1,68 @@
+---
+- name: Create Vector group
+  group:
+    name: vector
+    state: present
+
+- name: Create Vector user
+  user:
+    name: vector
+    group: vector
+    system: yes
+    shell: /sbin/nologin
+    create_home: no
+
+- name: Create Vector directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: vector
+    group: vector
+    mode: '0755'
+  loop:
+    - /etc/vector
+    - /var/lib/vector
+
+- name: Download Vector binary archive
+  unarchive:
+    src: "https://github.com/vectordotdev/vector/releases/download/v{{ vector_version }}/vector-{{ vector_version }}-x86_64-unknown-linux-gnu.tar.gz"
+    dest: /tmp/
+    remote_src: yes
+    creates: "/tmp/vector-x86_64-unknown-linux-gnu/bin/vector"
+
+- name: Install Vector binary
+  copy:
+    src: "/tmp/vector-x86_64-unknown-linux-gnu/bin/vector"
+    dest: /usr/bin/vector
+    owner: root
+    group: root
+    mode: '0755'
+    remote_src: yes
+
+- name: Deploy Vector configuration
+  template:
+    src: vector.toml.j2
+    dest: /etc/vector/vector.toml
+    owner: vector
+    group: vector
+    mode: '0644'
+  notify: restart vector
+
+- name: Create Vector systemd service
+  template:
+    src: vector.service.j2
+    dest: /etc/systemd/system/vector.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify: restart vector
+
+- name: Reload systemd
+  systemd:
+    daemon_reload: yes
+
+- name: Ensure Vector is running and enabled
+  systemd:
+    name: vector
+    state: started
+    enabled: yes
