@@ -4,6 +4,8 @@ __pycache__/
 *.so
 *.egg-info/
 *.egg
+venv/
+.venv/
 
 # Ansible
 *.retry
@@ -19,8 +21,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Test
-tests/output/
+# Molecule
 .molecule/
 .tox/
 
@@ -28,3 +29,7 @@ tests/output/
 *.tmp
 *.log
 *.pid
+
+# Downloads
+*.tar.gz
+*.tgz
